@@ -1,14 +1,176 @@
-ai-funnel-monitor
+# ai-funnel-monitor
 
 An AI agent that flags real conversion drops in an e-commerce funnel and posts a summary to Slack.
 
+## Data
 
-Step	Event	Definition
-Sessions	session_start	every session
-Item Viewed Reach	view_item / session_start	Percentage of sessions with at least one item viewed
-Add-to-Cart Reach	add_to_cart / session_start	Percentage of sessions with at least one add to cart event
-Checkout Commenced	begin_checkout / session_start	Percentage of sessions with at least one checkout commenced event
-Checkout to Shipping	add_shipping_info / begin_checkout	From sessions that had at least one checkout commenced that also had a shipping info added
-Shipping to Payment	add_payment_info / add_shipping_info	From sessions that had at least one shipping info added that also had a payment info added
-Payment to Order	purchase / add_payment_info	From sessions that had at least one payment info added that also made a purchase
-a session is user_pseudo_id + ga_session_id, counted once per step however often the event fires.
+- **Source:** Google Analytics 4 sample e-commerce data (`bigquery-public-data.ga4_obfuscated_sample_ecommerce`), a public BigQuery dataset
+- **Period:** 1 Nov 2020 to 31 Jan 2021
+- **Base table:** `funnel.daily_funnel`, one row per day and device, built by [`sql/daily_funnel.sql`](sql/daily_funnel.sql)
+
+## Funnel definitions
+
+A **session** is `user_pseudo_id` + `ga_session_id`. Each session is counted once per step, however often the event fires.
+
+| Step | Events | Definition |
+|---|---|---|
+| Sessions | `session_start` | Every session |
+| Item Viewed Reach | `view_item` / `session_start` | % of sessions with at least one item viewed |
+| Add-to-Cart Reach | `add_to_cart` / `session_start` | % of sessions with at least one add-to-cart event |
+| Checkout Commenced | `begin_checkout` / `session_start` | % of sessions with at least one checkout commenced |
+| Checkout to Shipping | `add_shipping_info` / `begin_checkout` | Of sessions that commenced checkout, % that also added shipping info |
+| Shipping to Payment | `add_payment_info` / `add_shipping_info` | Of sessions that added shipping info, % that also added payment info |
+| Payment to Order | `purchase` / `add_payment_info` | Of sessions that added payment info, % that also made a purchase |
+
+## Data checks
+
+### 1. Desktop sessions
+
+Sessions reaching each step on desktop, Black Friday (27 Nov 2020):
+
+| day | device | sessions | view_item_sessions | atc_sessions | checkout_sessions | shipping_sessions | payment_sessions | order_sessions |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| 2020-11-27 | desktop | 2,301 | 508 | 190 | 121 | 121 | 72 | 52 |
+
+The same day as funnel rates:
+
+| Step | Rate |
+|---|--:|
+| Item Viewed Reach | 22.1% |
+| Add-to-Cart Reach | 8.3% |
+| Checkout Commenced | 5.3% |
+| Checkout to Shipping | 100.0% |
+| Shipping to Payment | 59.5% |
+| Payment to Order | 72.2% |
+| **Overall conversion (orders / sessions)** | **2.3%** |
+
+### 2. Daily sessions
+
+Sessions per day, all devices, 1 Nov 2020 to 31 Jan 2021 (92 days, 360,974 sessions).
+
+| Month | Days | Sessions | Average per day |
+|---|--:|--:|--:|
+| November 2020 | 30 | 108,688 | 3,623 |
+| December 2020 | 31 | 133,668 | 4,312 |
+| January 2021 | 31 | 118,618 | 3,826 |
+| **Total** | **92** | **360,974** | **3,924** |
+
+What stands out:
+
+- **Weekly pattern:** weekdays average 4,307 sessions, weekends 3,000 (about 30% lower). Any drop check has to compare like with like, for example this Friday with last Friday.
+- **Highest day:** Tuesday 8 Dec 2020, with 7,588 sessions.
+- **Lowest day:** Sunday 8 Nov 2020, with 2,170 sessions.
+- **Holidays:** traffic falls from 24 Dec and only returns to normal weekday levels on 5 Jan.
+- **Black Friday (27 Nov 2020):** 3,985 sessions. That is below the previous Friday (4,141) and the days before it (4,619 on Wednesday 25 Nov), so Black Friday did not bring a traffic peak in this data.
+
+<details>
+<summary>Show all 92 days</summary>
+
+| day | weekday | sessions |
+|---|---|--:|
+| 2020-11-01 | Sun | 2,625 |
+| 2020-11-02 | Mon | 3,731 |
+| 2020-11-03 | Tue | 5,356 |
+| 2020-11-04 | Wed | 4,344 |
+| 2020-11-05 | Thu | 3,846 |
+| 2020-11-06 | Fri | 3,332 |
+| 2020-11-07 | Sat | 2,283 |
+| 2020-11-08 | Sun | 2,170 |
+| 2020-11-09 | Mon | 3,282 |
+| 2020-11-10 | Tue | 3,835 |
+| 2020-11-11 | Wed | 3,820 |
+| 2020-11-12 | Thu | 3,702 |
+| 2020-11-13 | Fri | 3,347 |
+| 2020-11-14 | Sat | 2,369 |
+| 2020-11-15 | Sun | 2,214 |
+| 2020-11-16 | Mon | 3,541 |
+| 2020-11-17 | Tue | 4,079 |
+| 2020-11-18 | Wed | 4,133 |
+| 2020-11-19 | Thu | 4,197 |
+| 2020-11-20 | Fri | 4,141 |
+| 2020-11-21 | Sat | 3,198 |
+| 2020-11-22 | Sun | 2,689 |
+| 2020-11-23 | Mon | 3,968 |
+| 2020-11-24 | Tue | 4,441 |
+| 2020-11-25 | Wed | 4,619 |
+| 2020-11-26 | Thu | 4,190 |
+| 2020-11-27 | Fri | 3,985 |
+| 2020-11-28 | Sat | 3,396 |
+| 2020-11-29 | Sun | 3,262 |
+| 2020-11-30 | Mon | 4,593 |
+| 2020-12-01 | Tue | 5,000 |
+| 2020-12-02 | Wed | 4,814 |
+| 2020-12-03 | Thu | 5,200 |
+| 2020-12-04 | Fri | 4,725 |
+| 2020-12-05 | Sat | 3,510 |
+| 2020-12-06 | Sun | 3,339 |
+| 2020-12-07 | Mon | 5,461 |
+| 2020-12-08 | Tue | 7,588 |
+| 2020-12-09 | Wed | 6,290 |
+| 2020-12-10 | Thu | 6,011 |
+| 2020-12-11 | Fri | 5,617 |
+| 2020-12-12 | Sat | 4,143 |
+| 2020-12-13 | Sun | 3,710 |
+| 2020-12-14 | Mon | 5,106 |
+| 2020-12-15 | Tue | 5,759 |
+| 2020-12-16 | Wed | 5,542 |
+| 2020-12-17 | Thu | 5,356 |
+| 2020-12-18 | Fri | 4,843 |
+| 2020-12-19 | Sat | 3,595 |
+| 2020-12-20 | Sun | 3,296 |
+| 2020-12-21 | Mon | 4,017 |
+| 2020-12-22 | Tue | 3,848 |
+| 2020-12-23 | Wed | 3,448 |
+| 2020-12-24 | Thu | 2,804 |
+| 2020-12-25 | Fri | 2,648 |
+| 2020-12-26 | Sat | 2,677 |
+| 2020-12-27 | Sun | 2,680 |
+| 2020-12-28 | Mon | 3,358 |
+| 2020-12-29 | Tue | 3,439 |
+| 2020-12-30 | Wed | 3,215 |
+| 2020-12-31 | Thu | 2,629 |
+| 2021-01-01 | Fri | 2,311 |
+| 2021-01-02 | Sat | 2,734 |
+| 2021-01-03 | Sun | 2,791 |
+| 2021-01-04 | Mon | 3,373 |
+| 2021-01-05 | Tue | 4,495 |
+| 2021-01-06 | Wed | 6,002 |
+| 2021-01-07 | Thu | 4,668 |
+| 2021-01-08 | Fri | 4,266 |
+| 2021-01-09 | Sat | 3,268 |
+| 2021-01-10 | Sun | 3,005 |
+| 2021-01-11 | Mon | 3,958 |
+| 2021-01-12 | Tue | 4,730 |
+| 2021-01-13 | Wed | 4,577 |
+| 2021-01-14 | Thu | 4,374 |
+| 2021-01-15 | Fri | 3,941 |
+| 2021-01-16 | Sat | 3,183 |
+| 2021-01-17 | Sun | 2,991 |
+| 2021-01-18 | Mon | 3,616 |
+| 2021-01-19 | Tue | 4,190 |
+| 2021-01-20 | Wed | 4,818 |
+| 2021-01-21 | Thu | 4,697 |
+| 2021-01-22 | Fri | 4,101 |
+| 2021-01-23 | Sat | 3,144 |
+| 2021-01-24 | Sun | 2,977 |
+| 2021-01-25 | Mon | 3,919 |
+| 2021-01-26 | Tue | 4,099 |
+| 2021-01-27 | Wed | 4,606 |
+| 2021-01-28 | Thu | 4,228 |
+| 2021-01-29 | Fri | 3,799 |
+| 2021-01-30 | Sat | 2,908 |
+| 2021-01-31 | Sun | 2,849 |
+
+</details>
+
+### 3. Conversion rate by device
+
+Conversion rate (CVR) = order sessions / sessions, per device, for the full period.
+
+| device | CVR |
+|---|--:|
+| mobile | 1.39% |
+| desktop | 1.31% |
+| tablet | 1.30% |
+
+The three devices convert within 0.1 percentage points of each other, so device mix alone does not explain changes in overall conversion.
