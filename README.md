@@ -22,6 +22,8 @@ A **session** is `user_pseudo_id` + `ga_session_id`. Each session is counted onc
 | Shipping to Payment | `add_payment_info` / `add_shipping_info` | Of sessions that added shipping info, % that also added payment info |
 | Payment to Order | `purchase` / `add_payment_info` | Of sessions that added payment info, % that also made a purchase |
 
+Steps are counted as a strict funnel: a session counts at a step only if it also reached every step before it, because GA4 lets sessions skip steps (for example, adding payment info without shipping info).
+
 ## Data checks
 
 ### 1. Desktop sessions
