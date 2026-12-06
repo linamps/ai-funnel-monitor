@@ -209,6 +209,19 @@ The three devices convert within 0.1 percentage points of each other, so device 
 - **Timing:** 64–77% of flags fall in December, matching the holiday season; outside December the flag stays quiet.
 - **Data quirk:** checkout to shipping is close to 100% almost every day in this sample, so it is rarely testable.
 
+## Black Friday 2020 replay
+
+Replaying 23 Nov – 6 Dec 2020, the monitor flagged 18 drops on 9 of 14 days ([full table](results/bf2020_replay.csv)).
+
+| Days | What fired | Reading |
+|---|---|---|
+| 23–25 Nov | Add-to-cart reach at 0% (desktop, mobile, tablet) | Tracking gap, not a real drop: conversion held, so orders kept coming without add-to-cart events |
+| 26–29 Nov (Thanksgiving to Black Friday weekend) | Share of sessions viewing a product down 15–24% (desktop, mobile) | Likely deal traffic browsing without opening products; conversion held |
+| 23 Nov, 26 Nov, 2 Dec | Shipping to payment down 26–32% | Possible checkout friction: the signal most worth investigating |
+| 4 Dec | Checkout commenced down (desktop −25%, tablet −78% on 105 sessions) | Desktop worth a look; tablet is likely noise from a small sample |
+
+The biggest lesson: a statistical flag can't tell a real drop from broken tracking. Add-to-cart reach fell to 0% on 23–24 Nov while conversion held, which only happens when the event stops firing. On Black Friday itself conversion wasn't flagged; the alerts were about browsing, which fits promotional traffic. Cyber Monday week, compared with the peak week, raised only three flags. Next step: a tracking check that labels a step at 0% (with later steps still converting) as a data issue, not a drop.
+
 ## Key findings
 
 - Conversion collapses between 18 and 30 December, after the last Christmas delivery dates: up to 74% below the same weekday the week before.
