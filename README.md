@@ -2,6 +2,27 @@
 
 An AI agent that flags real conversion drops in an e-commerce funnel and posts a summary to Slack.
 
+**Status:** in progress. The funnel, the week-on-week comparison and the drop detection are built and validated; the AI summary and Slack delivery are next.
+
+## How it works
+
+1. **SQL (BigQuery):** builds one row per day and device with the number of sessions reaching each funnel step.
+2. **Compare (Python):** joins each day with the same weekday last week, so a Friday is only compared with a Friday.
+3. **Detect:** a two-proportion z-test flags a step when its drop is statistically real (z ≤ −1.96, 95% confidence) **and** at least 10% below last week, so alerts point to changes worth acting on.
+4. **Summarise (next):** an LLM turns the flags into a short plain-language summary with context (for example, "this is Christmas week").
+5. **Deliver (next):** the summary is posted to Slack.
+
+## Repository
+
+```
+ai-funnel-monitor/
+├── README.md
+├── sql/
+│   └── daily_funnel.sql           # builds funnel.daily_funnel in BigQuery
+└── notebooks/
+    └── ai_funnel_monitor.ipynb    # comparison, significance test and validation
+```
+
 ## Data
 
 - **Source:** Google Analytics 4 sample e-commerce data (`bigquery-public-data.ga4_obfuscated_sample_ecommerce`), a public BigQuery dataset
@@ -12,6 +33,8 @@ An AI agent that flags real conversion drops in an e-commerce funnel and posts a
 
 A **session** is `user_pseudo_id` + `ga_session_id`. Each session is counted once per step, however often the event fires.
 
+Steps are counted as a **strict funnel**: a session counts at a checkout step only if it also reached every checkout step before it. GA4 lets sessions skip steps (for example, adding payment info without shipping info), which otherwise produces rates above 100%.
+
 | Step | Events | Definition |
 |---|---|---|
 | Sessions | `session_start` | Every session |
@@ -20,9 +43,8 @@ A **session** is `user_pseudo_id` + `ga_session_id`. Each session is counted onc
 | Checkout Commenced | `begin_checkout` / `session_start` | % of sessions with at least one checkout commenced |
 | Checkout to Shipping | `add_shipping_info` / `begin_checkout` | Of sessions that commenced checkout, % that also added shipping info |
 | Shipping to Payment | `add_payment_info` / `add_shipping_info` | Of sessions that added shipping info, % that also added payment info |
-| Payment to Order | `purchase` / `add_payment_info` | Of sessions that added payment info, % that also made a purchase |
-
-Steps are counted as a strict funnel: a session counts at a step only if it also reached every step before it, because GA4 lets sessions skip steps (for example, adding payment info without shipping info).
+| Payment to Order | `purchase` / `add_payment_info` | Of sessions that added payment info, % that also made a purchase (`paid_order_sessions`) |
+| Conversion rate (CVR) | `purchase` / `session_start` | % of all sessions with a purchase (`order_sessions`) |
 
 ## Data checks
 
@@ -176,3 +198,34 @@ Conversion rate (CVR) = order sessions / sessions, per device, for the full peri
 | tablet | 1.30% |
 
 The three devices convert within 0.1 percentage points of each other, so device mix alone does not explain changes in overall conversion.
+
+## Validation
+
+- **Fake tests:** halving orders is flagged (z ≈ −2.97); one order fewer is not (z ≈ −0.1); a day with no base is skipped.
+- **Maths:** the z-test matches `statsmodels.proportions_ztest` exactly.
+- **Direction:** flags fire only on drops, never on rises.
+- **Volume:** later steps flag 3–5% of days (near the 2.5% chance level); CVR about 9.5%; the top of the funnel 14–17%.
+- **Hypothesis tested:** were the extra top-of-funnel flags tiny shifts made significant by large samples? A minimum 10% drop removed none of them, so they are big, real drops. The 10% rule stays as a safeguard.
+- **Timing:** 64–77% of flags fall in December, matching the holiday season; outside December the flag stays quiet.
+- **Data quirk:** checkout to shipping is close to 100% almost every day in this sample, so it is rarely testable.
+
+## Key findings
+
+- Conversion collapses between 18 and 30 December, after the last Christmas delivery dates: up to 74% below the same weekday the week before.
+- 7 December is flagged against Cyber Monday week: a drop after a peak, which an alert should explain.
+- The strongest flag outside the holidays is **27 January 2021, desktop** (−67%, z = −4.3): worth investigating.
+
+## How to run
+
+1. Run [`sql/daily_funnel.sql`](sql/daily_funnel.sql) in BigQuery. Create the `funnel` dataset in the **US** multi-region first, because the public GA4 data lives in the US.
+2. Open [`notebooks/ai_funnel_monitor.ipynb`](notebooks/ai_funnel_monitor.ipynb) in Google Colab, set your project ID in the first cell, and choose **Runtime → Run all**.
+
+## Tools
+
+BigQuery (SQL) · Python (pandas, statsmodels) · Google Colab · GitHub
+
+## Next steps
+
+- AI summary of each day's flags, with context such as holidays and peak weeks
+- Daily delivery to Slack
+- A short write-up of the results
