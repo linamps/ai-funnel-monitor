@@ -222,6 +222,11 @@ Replaying 23 Nov – 6 Dec 2020, the monitor flagged 18 drops on 9 of 14 days ([
 
 The biggest lesson: a statistical flag can't tell a real drop from broken tracking. Add-to-cart reach fell to 0% on 23–24 Nov while conversion held, which only happens when the event stops firing. On Black Friday itself conversion wasn't flagged; the alerts were about browsing, which fits promotional traffic. Cyber Monday week, compared with the peak week, raised only three flags. Next step: a tracking check that labels a step at 0% (with later steps still converting) as a data issue, not a drop.
 
+
+Tracking check: a step is a tracking issue, not a drop, when it has 0 sessions or is 90%+ below the same weekday last week while orders keep coming in. These rows are reported as data problems and kept out of the drop alerts.
+
+What it found: add_to_cart is missing for most of November 2020 in the GA4 sample (0 sessions on 2–15 and 21–24 Nov while checkouts and orders continued), so the 23–24 Nov add-to-cart "drops" in the Black Friday replay are tracking gaps. Limits: the rule can't check the first week (no last week to compare with), misses gaps longer than a week (19–20 Nov are near 0 but compared with a broken week), and over-reacts on tiny counts (tablet on 12 Dec: 1 add-to-cart vs 10 the week before). A baseline from healthy days and a minimum volume (e.g. at least 20 sessions at the step last week) would fix these.
+
 ## Key findings
 
 - Conversion collapses between 18 and 30 December, after the last Christmas delivery dates: up to 74% below the same weekday the week before.

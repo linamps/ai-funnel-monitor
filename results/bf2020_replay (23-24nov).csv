@@ -1,0 +1,20 @@
+day,device,step,rate,rate_lw,rel,z,kind
+2020-11-23,desktop,atc_reach,0.0,0.0122,-1.0,-5.29,tracking issue
+2020-11-23,desktop,shipping_to_payment,0.4592,0.6235,-0.264,-2.22,drop
+2020-11-23,mobile,atc_reach,0.0,0.0056,-1.0,-3.01,tracking issue
+2020-11-23,tablet,atc_reach,0.0,0.0133,-1.0,-1.08,tracking issue
+2020-11-24,desktop,atc_reach,0.0,0.0581,-1.0,-12.45,tracking issue
+2020-11-24,mobile,atc_reach,0.0,0.0639,-1.0,-10.76,tracking issue
+2020-11-24,tablet,atc_reach,0.0,0.0732,-1.0,-2.61,tracking issue
+2020-11-25,desktop,atc_reach,0.0167,0.049,-0.66,-6.55,drop
+2020-11-25,mobile,atc_reach,0.017,0.0533,-0.681,-5.89,drop
+2020-11-26,desktop,item_viewed_reach,0.2147,0.2524,-0.149,-3.11,drop
+2020-11-26,desktop,shipping_to_payment,0.386,0.56,-0.311,-2.35,drop
+2020-11-26,mobile,item_viewed_reach,0.2107,0.2506,-0.159,-2.72,drop
+2020-11-27,desktop,item_viewed_reach,0.2208,0.2642,-0.164,-3.46,drop
+2020-11-27,mobile,item_viewed_reach,0.2148,0.2696,-0.203,-3.66,drop
+2020-11-28,mobile,item_viewed_reach,0.2208,0.2709,-0.185,-2.98,drop
+2020-11-29,mobile,item_viewed_reach,0.2035,0.2667,-0.237,-3.57,drop
+2020-12-02,mobile,shipping_to_payment,0.4471,0.6535,-0.316,-2.82,drop
+2020-12-04,desktop,checkout_commenced,0.0394,0.0526,-0.251,-2.24,drop
+2020-12-04,tablet,checkout_commenced,0.019,0.087,-0.781,-2.17,drop
