@@ -208,6 +208,7 @@ The three devices convert within 0.1 percentage points of each other, so device 
 - **Hypothesis tested:** were the extra top-of-funnel flags tiny shifts made significant by large samples? A minimum 10% drop removed none of them, so they are big, real drops. The 10% rule stays as a safeguard.
 - **Timing:** 64–77% of flags fall in December, matching the holiday season; outside December the flag stays quiet.
 - **Data quirk:** checkout to shipping is close to 100% almost every day in this sample, so it is rarely testable.
+- **AI number check**: every number in the AI's message must appear in the day's data (rounded); if not, the message is regenerated once, then replaced by a plain template. First run: 1 of 10 failed (4 Dec), but the flagged "1" was list numbering, not an invented figure. After the check learned to ignore list numbers and the prompt asked for bullets, 0 of 10 failed. Limit: it catches invented numbers, not a real number attached to the wrong device or step.
 
 ## Black Friday 2020 replay
 
