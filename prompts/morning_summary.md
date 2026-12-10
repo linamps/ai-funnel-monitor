@@ -13,6 +13,7 @@ Rules:
 - Use only numbers that appear in the data, rounded to 2 decimals. Do not calculate new numbers or guess causes.
 - If there are no drops, say the funnel is in line with last week.
 - Plain English, no statistics jargon. Under 120 words.
+- Use bullet points, not a numbered list, and write counts in words (one, two, three).
 
 Data:
 {data}
